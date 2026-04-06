@@ -1,74 +1,55 @@
 import { useState } from 'react';
 
-const Counter = () => {
+export default function Counter() {
   const [count, setCount] = useState(0);
 
-  const increment = () => setCount(prev => prev + 1);
-  const decrement = () => setCount(prev => prev - 1);
-  const reset = () => setCount(0);
-
   return (
-    <div className="min-h-screen pt-20 pb-12 px-4 flex items-center justify-center">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8 animate-fade-in">
-          <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">
-            Counter
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400">
-            Simple increment and decrement
-          </p>
-        </div>
-
-        <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl shadow-lg p-8 border border-gray-200 dark:border-gray-700 animate-fade-up">
-          {/* Count Display */}
-          <div className="text-center mb-8">
-            <div className={`text-8xl font-bold transition-all duration-300 ${
-              count > 0 ? 'text-green-500' : count < 0 ? 'text-red-500' : 'text-gray-800 dark:text-white'
-            }`}>
-              {count}
-            </div>
-          </div>
-
-          {/* Control Buttons */}
-          <div className="flex gap-4 justify-center">
-            <button
-              onClick={decrement}
-              className="w-20 h-20 rounded-2xl bg-gradient-to-br from-red-500 to-orange-500 text-white text-3xl font-bold hover:opacity-90 transition-all duration-300 hover:scale-110 active:scale-95 shadow-lg"
-            >
-              −
-            </button>
-            
-            <button
-              onClick={reset}
-              className="w-20 h-20 rounded-2xl bg-gradient-to-br from-gray-500 to-gray-600 text-white text-lg font-semibold hover:opacity-90 transition-all duration-300 hover:scale-110 active:scale-95 shadow-lg"
-            >
-              Reset
-            </button>
-            
-            <button
-              onClick={increment}
-              className="w-20 h-20 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-500 text-white text-3xl font-bold hover:opacity-90 transition-all duration-300 hover:scale-110 active:scale-95 shadow-lg"
-            >
-              +
-            </button>
-          </div>
-
-          {/* Quick Actions */}
-          <div className="mt-8 flex gap-2 justify-center flex-wrap">
-            {[1, 5, 10, 50, 100].map((value) => (
-              <button
-                key={value}
-                onClick={() => setCount(prev => prev + value)}
-                className="px-4 py-2 rounded-xl bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 font-medium hover:bg-indigo-200 dark:hover:bg-indigo-900/50 transition-all duration-300 hover:scale-105"
-              >
-                +{value}
-              </button>
-            ))}
-          </div>
-        </div>
+    <div className="min-h-screen flex flex-col items-center justify-center px-4 fade-in">
+      <h1 className="text-xl font-medium mb-12">Counter</h1>
+      
+      <div className="text-6xl font-light tracking-tight mb-12 tabular-nums">
+        {count}
+      </div>
+      
+      <div className="flex gap-3 mb-6">
+        <button
+          onClick={() => setCount(c => c - 1)}
+          className="w-14 h-14 rounded-full border border-neutral-200 dark:border-neutral-800 flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors"
+        >
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M20 12H4" />
+          </svg>
+        </button>
+        <button
+          onClick={() => setCount(c => c + 1)}
+          className="w-14 h-14 rounded-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 flex items-center justify-center hover:opacity-80 transition-opacity"
+        >
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+        </button>
+      </div>
+      
+      <div className="flex gap-2">
+        <button
+          onClick={() => setCount(c => c + 10)}
+          className="px-4 py-2 rounded-lg bg-neutral-100 dark:bg-neutral-900 text-xs font-medium hover:bg-neutral-200 dark:hover:bg-neutral-800 transition-colors"
+        >
+          +10
+        </button>
+        <button
+          onClick={() => setCount(c => c - 10)}
+          className="px-4 py-2 rounded-lg bg-neutral-100 dark:bg-neutral-900 text-xs font-medium hover:bg-neutral-200 dark:hover:bg-neutral-800 transition-colors"
+        >
+          -10
+        </button>
+        <button
+          onClick={() => setCount(0)}
+          className="px-4 py-2 rounded-lg bg-neutral-100 dark:bg-neutral-900 text-xs font-medium hover:bg-neutral-200 dark:hover:bg-neutral-800 transition-colors"
+        >
+          Reset
+        </button>
       </div>
     </div>
   );
-};
-
-export default Counter;
+}
