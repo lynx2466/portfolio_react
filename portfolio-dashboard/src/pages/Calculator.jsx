@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
-const Calculator = () => {
+export default function Calculator() {
   const [display, setDisplay] = useState('0');
-  const [previousValue, setPreviousValue] = useState(null);
+  const [prevValue, setPrevValue] = useState(null);
   const [operation, setOperation] = useState(null);
   const [waitingForOperand, setWaitingForOperand] = useState(false);
 
@@ -28,162 +28,99 @@ const Calculator = () => {
 
   const clear = () => {
     setDisplay('0');
-    setPreviousValue(null);
+    setPrevValue(null);
     setOperation(null);
     setWaitingForOperand(false);
-  };
-
-  const toggleSign = () => {
-    setDisplay((parseFloat(display) * -1).toString());
-  };
-
-  const inputPercent = () => {
-    setDisplay((parseFloat(display) / 100).toString());
   };
 
   const performOperation = (nextOperation) => {
     const inputValue = parseFloat(display);
 
-    if (previousValue === null) {
-      setPreviousValue(inputValue);
+    if (prevValue === null) {
+      setPrevValue(inputValue);
     } else if (operation) {
-      const currentValue = previousValue || 0;
-      const newValue = calculate(currentValue, inputValue, operation);
-      setPreviousValue(newValue);
-      setDisplay(String(newValue));
+      const result = calculate(prevValue, inputValue, operation);
+      setDisplay(String(result));
+      setPrevValue(result);
     }
 
     setWaitingForOperand(true);
     setOperation(nextOperation);
   };
 
-  const calculate = (left, right, op) => {
+  const calculate = (prev, current, op) => {
     switch (op) {
-      case '+': return left + right;
-      case '-': return left - right;
-      case '×': return left * right;
-      case '÷': return left / right;
-      default: return right;
+      case '+': return prev + current;
+      case '-': return prev - current;
+      case '×': return prev * current;
+      case '÷': return prev / current;
+      default: return current;
     }
   };
 
   const handleEquals = () => {
-    if (!operation || previousValue === null) return;
-    
-    const inputValue = parseFloat(display);
-    const result = calculate(previousValue, inputValue, operation);
-    
+    if (!operation || prevValue === null) return;
+    const result = calculate(prevValue, parseFloat(display), operation);
     setDisplay(String(result));
-    setPreviousValue(null);
+    setPrevValue(null);
     setOperation(null);
     setWaitingForOperand(true);
   };
 
-  const Button = ({ onClick, className, children }) => (
+  const toggleSign = () => {
+    setDisplay(String(-parseFloat(display)));
+  };
+
+  const inputPercent = () => {
+    setDisplay(String(parseFloat(display) / 100));
+  };
+
+  const Button = ({ onClick, children, className = '' }) => (
     <button
       onClick={onClick}
-      className={`h-16 rounded-2xl text-xl font-semibold transition-all duration-200 hover:scale-105 active:scale-95 ${className}`}
+      className={`h-14 rounded-xl text-sm font-medium transition-all active:scale-95 ${className}`}
     >
       {children}
     </button>
   );
 
   return (
-    <div className="min-h-screen pt-20 pb-12 px-4 flex items-center justify-center">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8 animate-fade-in">
-          <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">
-            Calculator
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400">
-            Full-featured basic calculator
-          </p>
+    <div className="min-h-screen flex flex-col items-center justify-center px-4 fade-in">
+      <h1 className="text-xl font-medium mb-8">Calculator</h1>
+      
+      <div className="w-full max-w-xs">
+        <div className="mb-4 p-4 rounded-xl bg-neutral-100 dark:bg-neutral-900 text-right">
+          <div className="text-3xl font-light tracking-tight tabular-nums truncate">
+            {display}
+          </div>
         </div>
-
-        <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 animate-fade-up">
-          {/* Display */}
-          <div className="mb-6 p-4 rounded-xl bg-gray-900 dark:bg-black text-right overflow-hidden">
-            <div className="text-sm text-gray-400 h-6">
-              {previousValue !== null && operation && `${previousValue} ${operation}`}
-            </div>
-            <div className="text-4xl font-mono font-bold text-white truncate">
-              {display}
-            </div>
-          </div>
-
-          {/* Buttons Grid */}
-          <div className="grid grid-cols-4 gap-3">
-            {/* Row 1 */}
-            <Button onClick={clear} className="bg-gray-300 dark:bg-gray-600 text-gray-800 dark:text-white hover:bg-gray-400 dark:hover:bg-gray-500">
-              AC
-            </Button>
-            <Button onClick={toggleSign} className="bg-gray-300 dark:bg-gray-600 text-gray-800 dark:text-white hover:bg-gray-400 dark:hover:bg-gray-500">
-              ±
-            </Button>
-            <Button onClick={inputPercent} className="bg-gray-300 dark:bg-gray-600 text-gray-800 dark:text-white hover:bg-gray-400 dark:hover:bg-gray-500">
-              %
-            </Button>
-            <Button onClick={() => performOperation('÷')} className="bg-orange-500 text-white hover:bg-orange-400">
-              ÷
-            </Button>
-
-            {/* Row 2 */}
-            <Button onClick={() => inputDigit('7')} className="bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600">
-              7
-            </Button>
-            <Button onClick={() => inputDigit('8')} className="bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600">
-              8
-            </Button>
-            <Button onClick={() => inputDigit('9')} className="bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600">
-              9
-            </Button>
-            <Button onClick={() => performOperation('×')} className="bg-orange-500 text-white hover:bg-orange-400">
-              ×
-            </Button>
-
-            {/* Row 3 */}
-            <Button onClick={() => inputDigit('4')} className="bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600">
-              4
-            </Button>
-            <Button onClick={() => inputDigit('5')} className="bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600">
-              5
-            </Button>
-            <Button onClick={() => inputDigit('6')} className="bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600">
-              6
-            </Button>
-            <Button onClick={() => performOperation('-')} className="bg-orange-500 text-white hover:bg-orange-400">
-              −
-            </Button>
-
-            {/* Row 4 */}
-            <Button onClick={() => inputDigit('1')} className="bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600">
-              1
-            </Button>
-            <Button onClick={() => inputDigit('2')} className="bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600">
-              2
-            </Button>
-            <Button onClick={() => inputDigit('3')} className="bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600">
-              3
-            </Button>
-            <Button onClick={() => performOperation('+')} className="bg-orange-500 text-white hover:bg-orange-400">
-              +
-            </Button>
-
-            {/* Row 5 */}
-            <Button onClick={() => inputDigit('0')} className="col-span-2 bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600">
-              0
-            </Button>
-            <Button onClick={inputDecimal} className="bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600">
-              .
-            </Button>
-            <Button onClick={handleEquals} className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white hover:opacity-90">
-              =
-            </Button>
-          </div>
+        
+        <div className="grid grid-cols-4 gap-2">
+          <Button onClick={clear} className="bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-neutral-700">AC</Button>
+          <Button onClick={toggleSign} className="bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-neutral-700">±</Button>
+          <Button onClick={inputPercent} className="bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-neutral-700">%</Button>
+          <Button onClick={() => performOperation('÷')} className="bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 hover:opacity-80">÷</Button>
+          
+          <Button onClick={() => inputDigit('7')} className="bg-neutral-100 dark:bg-neutral-900 hover:bg-neutral-200 dark:hover:bg-neutral-800">7</Button>
+          <Button onClick={() => inputDigit('8')} className="bg-neutral-100 dark:bg-neutral-900 hover:bg-neutral-200 dark:hover:bg-neutral-800">8</Button>
+          <Button onClick={() => inputDigit('9')} className="bg-neutral-100 dark:bg-neutral-900 hover:bg-neutral-200 dark:hover:bg-neutral-800">9</Button>
+          <Button onClick={() => performOperation('×')} className="bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 hover:opacity-80">×</Button>
+          
+          <Button onClick={() => inputDigit('4')} className="bg-neutral-100 dark:bg-neutral-900 hover:bg-neutral-200 dark:hover:bg-neutral-800">4</Button>
+          <Button onClick={() => inputDigit('5')} className="bg-neutral-100 dark:bg-neutral-900 hover:bg-neutral-200 dark:hover:bg-neutral-800">5</Button>
+          <Button onClick={() => inputDigit('6')} className="bg-neutral-100 dark:bg-neutral-900 hover:bg-neutral-200 dark:hover:bg-neutral-800">6</Button>
+          <Button onClick={() => performOperation('-')} className="bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 hover:opacity-80">−</Button>
+          
+          <Button onClick={() => inputDigit('1')} className="bg-neutral-100 dark:bg-neutral-900 hover:bg-neutral-200 dark:hover:bg-neutral-800">1</Button>
+          <Button onClick={() => inputDigit('2')} className="bg-neutral-100 dark:bg-neutral-900 hover:bg-neutral-200 dark:hover:bg-neutral-800">2</Button>
+          <Button onClick={() => inputDigit('3')} className="bg-neutral-100 dark:bg-neutral-900 hover:bg-neutral-200 dark:hover:bg-neutral-800">3</Button>
+          <Button onClick={() => performOperation('+')} className="bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 hover:opacity-80">+</Button>
+          
+          <Button onClick={() => inputDigit('0')} className="col-span-2 bg-neutral-100 dark:bg-neutral-900 hover:bg-neutral-200 dark:hover:bg-neutral-800">0</Button>
+          <Button onClick={inputDecimal} className="bg-neutral-100 dark:bg-neutral-900 hover:bg-neutral-200 dark:hover:bg-neutral-800">.</Button>
+          <Button onClick={handleEquals} className="bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 hover:opacity-80">=</Button>
         </div>
       </div>
     </div>
   );
-};
-
-export default Calculator;
+}
